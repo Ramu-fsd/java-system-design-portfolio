@@ -1,0 +1,13 @@
+flowchart LR
+      DEV[Developer / Pull Request] --> SCM[Bitbucket / Source Control]
+      SCM --> CI[Jenkins CI]
+      CI --> TEST[Tests + Quality + Security Gates]
+      TEST --> ART[Immutable Artifact / Image Registry]
+      ART --> REL[Release Configuration / Approval]
+      REL --> CD[Deployment or GitOps Controller]
+      CD --> RUN[Target Runtime Platform]
+      RUN --> OBS[Metrics / Logs / Traces]
+      OBS --> GATE[Release Health Decision]
+      GATE -->|Promote| LIVE[Full Traffic]
+      GATE -->|Rollback| RB[Previous Stable Version]
+      VAULT[Vault / Secrets Manager] --> RUN

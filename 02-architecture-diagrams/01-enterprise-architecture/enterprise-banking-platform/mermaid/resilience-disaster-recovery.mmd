@@ -1,0 +1,29 @@
+flowchart TB
+    U[Customers / DNS / Global Traffic Steering]
+    subgraph P[Primary AWS Region]
+      direction TB
+      PE[WAF / Regional API Entry]
+      PO[ROSA on AWS across multiple AZs<br/>Spring Boot services + HPA]
+      PD[(Regional PostgreSQL / Oracle)]
+      PK[Kafka / Confluent]
+      PR[(Redis cache)]
+      PE --> PO
+      PO --> PD
+      PO --> PK
+      PO --> PR
+    end
+    subgraph DR[Recovery AWS Region - warm standby example]
+      direction TB
+      DE[Standby regional ingress]
+      DO[ROSA recovery capacity]
+      DD[(Restored / promoted data services)]
+      DE --> DO
+      DO --> DD
+    end
+    U --> PE
+    U -. declared failover .-> DE
+    PD -. approved replication / backup .-> DD
+    PK -. defined replication or replay strategy .-> DD
+    G[DR governance: BIA • RTO/RPO • approval • fencing<br/>reconciliation • failback criteria]
+    G -. control .-> DE
+    G -. control .-> PD

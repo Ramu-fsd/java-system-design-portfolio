@@ -1,0 +1,17 @@
+flowchart TB
+    U[Web / Mobile Clients] --> E[WAF / CDN / API Entry]
+    E --> G[Gateway: quotas, rate limits, timeouts, JWT]
+    G --> O[ROSA on AWS - Multi-AZ]
+    subgraph OCP[OpenShift Workload Platform]
+      S1[Spring Boot Services<br/>Java 21]
+      H[HPA + Pod Requests/Limits<br/>Readiness + Topology Spread]
+      S1 <--> H
+    end
+    O --> S1
+    S1 --> DB[(PostgreSQL / Oracle<br/>ACID + tuned pools)]
+    S1 --> R[(Redis<br/>cache only)]
+    S1 --> K[Kafka / Confluent<br/>partitioning + lag control]
+    S1 -. telemetry .-> OBS[Metrics / Logs / Traces<br/>Splunk + SLOs]
+    TEST[Workload model + load / stress / soak tests] --> H
+    TEST --> DB
+    TEST --> K

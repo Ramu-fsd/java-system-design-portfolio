@@ -1,0 +1,15 @@
+flowchart LR
+  U[Command or upstream producer] --> S[Owning domain service]
+  S --> DB[(Service database + outbox)]
+  DB -->|CDC / relay| K[(Kafka topic)]
+  K --> C[Independent consumer group]
+  C --> R[(Consumer-owned read model)]
+  K --> DLQ[Retry / dead-letter handling]
+  C --> O[Metrics, traces and business audit]
+  subgraph Governance
+    SR[Schema Registry]
+    ACL[Topic ACLs and identity]
+  end
+  SR -. schema validation .-> S
+  SR -. schema validation .-> C
+  ACL -. authorization .-> K

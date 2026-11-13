@@ -1,0 +1,7 @@
+# Generated exports and local editor files
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+# Keep exported architecture previews only when intentionally committed
+# images/generated/

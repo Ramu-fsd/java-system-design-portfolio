@@ -1,0 +1,17 @@
+sequenceDiagram
+    autonumber
+    participant API as API / Producer
+    participant S as Domain Service
+    participant DB as Database + Outbox
+    participant K as Kafka
+    participant C as Consumer
+    participant D as Consumer DB
+    API->>S: Submit command
+    S->>DB: Commit state + outbox row
+    DB-->>S: Commit successful
+    Note over DB,K: Relay or CDC publishes asynchronously
+    DB->>K: Publish event
+    K->>C: Deliver record (at least once)
+    C->>D: Deduplicate and apply local transaction
+    D-->>C: Commit successful
+    C->>K: Commit offset

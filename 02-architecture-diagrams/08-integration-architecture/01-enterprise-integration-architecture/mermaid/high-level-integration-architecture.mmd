@@ -1,0 +1,14 @@
+flowchart LR
+      C[Channels / Partner Systems] --> EDGE[WAF / API Gateway]
+      EDGE --> ADAPT[API / BFF / Adapter]
+      ADAPT --> SVC[Domain Services]
+      SVC --> DB[(Authoritative Data Stores)]
+      SVC --> OUT[Outbox / CDC]
+      OUT --> K[Kafka / Event Broker]
+      K --> CONS[Consumers / Data Products]
+      LEG[Legacy / SOAP / File Systems] --> ADAPT
+      GOV[Contract Registry / Governance] --- EDGE
+      GOV --- K
+      OBS[Tracing / Metrics / Audit] --- ADAPT
+      OBS --- SVC
+      OBS --- K

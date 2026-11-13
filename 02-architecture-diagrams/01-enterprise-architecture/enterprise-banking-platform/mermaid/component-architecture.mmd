@@ -1,0 +1,66 @@
+flowchart TB
+    CLIENT[React Client]
+    GW[Amazon API Gateway]
+    BFF[Experience API / BFF]
+
+    subgraph DOMAIN[OpenShift on AWS - Java 21 / Spring Boot]
+      CUST[Customer Service]
+      KYC[KYC / Onboarding Service]
+      ACCOUNT[Account Service]
+      PAYMENT[Payment Service]
+      LEDGER[Ledger Service]
+      NOTIFY[Notification Service]
+      AUDIT[Audit Event Consumer]
+      OUTBOX[Transactional Outbox Relay]
+      CORE[Core Banking Adapter]
+    end
+
+    subgraph DATA[Service-owned persistence]
+      CDB[(Customer / KYC PostgreSQL)]
+      PDB[(Payment PostgreSQL)]
+      LDB[(Ledger PostgreSQL)]
+      NDB[(Notification State PostgreSQL)]
+      CACHE[(Redis - cache only)]
+      ORACLE[(Oracle Core Banking)]
+    end
+
+    subgraph STREAM[Kafka]
+      TOPIC1[(transfer-events)]
+      TOPIC2[(customer-events)]
+      TOPIC3[(notification-events)]
+      TOPIC4[(audit-events)]
+      DLQ[(Dead-letter topics)]
+    end
+
+    VAULT[Vault / PKI / KMS]
+    OBS[OpenTelemetry / Prometheus / Grafana / Splunk]
+
+    CLIENT -->|HTTPS + access token| GW --> BFF
+    BFF --> CUST
+    BFF --> KYC
+    BFF --> ACCOUNT
+    BFF --> PAYMENT
+
+    CUST --> CDB
+    KYC --> CDB
+    CUST -. cache-aside .-> CACHE
+    PAYMENT --> PDB
+    PAYMENT -->|validate account / limits| ACCOUNT
+    PAYMENT -->|post balanced entries| LEDGER
+    LEDGER --> LDB
+    ACCOUNT --> CORE --> ORACLE
+
+    LDB -->|same DB transaction: ledger + outbox row| OUTBOX
+    OUTBOX --> TOPIC1
+    CUST --> TOPIC2
+    TOPIC1 --> NOTIFY
+    TOPIC2 --> NOTIFY
+    NOTIFY --> NDB
+    TOPIC1 --> AUDIT
+    TOPIC2 --> AUDIT
+    AUDIT --> TOPIC4
+    NOTIFY -. failed after retry .-> DLQ
+    AUDIT -. failed after retry .-> DLQ
+
+    DOMAIN -. secret retrieval / certificate identity .-> VAULT
+    DOMAIN -. metrics / traces / logs .-> OBS

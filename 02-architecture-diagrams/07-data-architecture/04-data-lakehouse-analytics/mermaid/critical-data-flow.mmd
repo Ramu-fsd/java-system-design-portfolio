@@ -1,0 +1,22 @@
+sequenceDiagram
+      autonumber
+      participant P as Producer / Source
+      participant I as Ingestion (API, CDC or Kafka)
+      participant G as Schema and Quality Gate
+      participant L as Raw / Landing Store
+      participant T as Transform / Consumer
+      participant C as Curated Data Product
+      participant O as Observability
+
+      P->>I: Publish change or data batch
+      I->>G: Validate contract and metadata
+      alt Contract valid
+        G->>L: Persist raw record / event
+        L->>T: Deliver for processing
+        T->>T: Validate, deduplicate and transform
+        T->>C: Write curated result
+        C-->>O: Freshness and quality metrics
+      else Contract invalid
+        G-->>O: Reject with reason and trace ID
+      end
+      I-->>O: Ingestion and lag metrics

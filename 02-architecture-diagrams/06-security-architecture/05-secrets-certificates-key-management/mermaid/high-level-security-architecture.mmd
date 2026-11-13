@@ -1,0 +1,12 @@
+flowchart LR
+      U[Users and managed clients] --> DNS[Enterprise DNS]
+      DNS --> EDGE[WAF and controlled ingress]
+      EDGE --> IDP[Identity provider]
+      IDP --> API[API gateway and policy enforcement]
+      API --> APP[Application workloads]
+      APP --> VAULT[Vault and workload identity]
+      APP --> DATA[(Protected data stores)]
+      KMS[KMS or HSM] --> DATA
+      APP --> SIEM[Central SIEM and monitoring]
+      VAULT --> SIEM
+      EDGE --> SIEM

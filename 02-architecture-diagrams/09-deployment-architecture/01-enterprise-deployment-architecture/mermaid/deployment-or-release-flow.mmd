@@ -1,0 +1,25 @@
+sequenceDiagram
+      autonumber
+      participant D as Developer
+      participant G as Git / Bitbucket
+      participant J as Jenkins CI
+      participant R as Artifact Registry
+      participant A as Approval / Release Repo
+      participant P as Platform / GitOps
+      participant O as Observability
+
+      D->>G: Open pull request
+      G->>J: Trigger validation pipeline
+      J->>J: Build, test, scan and generate SBOM
+      J->>R: Publish immutable artifact digest
+      J-->>A: Propose release using artifact digest
+      A->>A: Review and approve promotion
+      A->>P: Update desired deployment state
+      P->>P: Reconcile / roll out workload
+      P->>O: Emit deployment and health signals
+      O-->>A: Health gate result
+      alt Healthy
+        A->>P: Promote / continue rollout
+      else Unhealthy
+        A->>P: Roll back or stop rollout
+      end

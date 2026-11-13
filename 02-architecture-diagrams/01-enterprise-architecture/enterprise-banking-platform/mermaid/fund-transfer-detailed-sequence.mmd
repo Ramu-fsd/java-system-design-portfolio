@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant UI as React UI
+    participant GW as API Gateway
+    participant Pay as Payment Service
+    participant PDB as Payment DB
+    participant Acct as Account Service
+    participant Led as Ledger Service
+    participant LDB as Ledger DB
+    participant Relay as Outbox Relay
+    participant K as Kafka
+    participant Notify as Notification Consumer
+
+    Customer->>UI: Submit transfer + Idempotency-Key
+    UI->>GW: POST /api/v1/transfers
+    GW->>GW: Validate token, scope, rate limit
+    GW->>Pay: Forward request + trace context
+    Pay->>PDB: Lookup idempotency key
+    alt Existing completed / in-progress request
+        PDB-->>Pay: Existing transfer record
+        Pay-->>GW: Return existing status (no duplicate)
+        GW-->>UI: Existing transfer reference and status
+    else New request
+        Pay->>PDB: Create transfer record (PENDING)
+        Pay->>Acct: Validate ownership, status, restrictions, limits
+        Acct-->>Pay: Validation result
+        Pay->>Led: Post transfer with unique transfer reference
+        Led->>LDB: BEGIN
+        Led->>LDB: Lock/check required account rows
+        Led->>LDB: Insert debit and credit entries
+        Led->>LDB: Verify sum(debits) = sum(credits)
+        Led->>LDB: Insert outbox event in same transaction
+        Led->>LDB: COMMIT
+        LDB-->>Led: Commit result
+        Led-->>Pay: Posting result
+        Pay->>PDB: Update transfer state and result
+        Pay-->>GW: Return accepted/completed contract status
+        GW-->>UI: Transfer reference + status
+        Relay->>LDB: Poll/claim unpublished outbox records
+        Relay->>K: Publish TransferPosted event
+        K-->>Notify: Deliver event
+        Notify->>Notify: Deduplicate by eventId
+        Notify->>Notify: Dispatch notification
+        Notify-->>K: Commit offset after durable processing
+    end

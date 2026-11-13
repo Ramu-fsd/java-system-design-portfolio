@@ -1,0 +1,22 @@
+sequenceDiagram
+      autonumber
+      participant C as Client
+      participant E as WAF/API Edge
+      participant I as Identity Provider
+      participant A as API/Application
+      participant V as Vault/Identity
+      participant D as Data Store
+      participant S as SIEM
+
+      C->>E: HTTPS request with access token
+      E->>E: Apply WAF, quota and token checks
+      E->>A: Forward approved request
+      A->>A: Enforce resource and business authorization
+      A->>V: Authenticate workload / obtain scoped secret
+      V-->>A: Short-lived credential or certificate
+      A->>D: Authorized data operation
+      D-->>A: Result
+      A-->>C: Response
+      E-->>S: Edge security event
+      A-->>S: AuthZ and application audit event
+      V-->>S: Secret access audit event

@@ -1,0 +1,13 @@
+flowchart LR
+  CH[Customer / Partner Channel] --> EDGE[WAF / API Gateway]
+  EDGE --> IAM[Identity and Access]
+  EDGE --> DOM[Domain Services]
+  DOM --> CORE[Authoritative Core / External Financial Systems]
+  DOM --> DB[(Domain-owned Data)]
+  DOM --> OUT[Transactional Outbox]
+  OUT --> K[(Kafka / Event Platform)]
+  K --> DOWN[Downstream Consumers]
+  DOWN --> READ[(Read Models / Reporting)]
+  SEC[Security Controls] -. identity / policy .-> EDGE
+  OBS[Audit / Metrics / Traces] -. telemetry .-> DOM
+  OBS -. telemetry .-> K

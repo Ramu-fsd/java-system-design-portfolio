@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    participant U as Client / Upstream
+    participant E as DNS / Edge / Ingress
+    participant A as Application Workload
+    participant D as Data / Dependency
+    participant Q as Queue / Event Platform
+    participant O as Observability
+    U->>E: Resolve and send authenticated request
+    E->>A: Route to healthy workload
+    A->>D: Execute bounded operation
+    D-->>A: Result / dependency error
+    A->>Q: Publish async work when appropriate
+    A->>O: Emit metrics, logs and trace context
+    Q->>O: Queue depth / delivery telemetry

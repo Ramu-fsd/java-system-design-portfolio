@@ -1,0 +1,24 @@
+sequenceDiagram
+      autonumber
+      participant C as Consumer
+      participant G as API Edge / Adapter
+      participant P as Provider Service
+      participant D as Provider Store
+      participant O as Outbox / Broker
+      participant X as Downstream Consumer
+      participant M as Monitoring
+
+      C->>G: Request with correlation and idempotency key
+      G->>G: Authenticate, authorize edge policy, throttle
+      G->>P: Forward contract request
+      P->>P: Validate business rules and authorization
+      P->>D: Commit business change + outbox atomically
+      D-->>P: Commit result
+      P-->>G: Response
+      G-->>C: Response
+      D->>O: CDC / outbox publication
+      O->>X: Deliver event
+      X->>X: Idempotent processing
+      G-->>M: Latency and policy metrics
+      P-->>M: Business and dependency metrics
+      X-->>M: Lag and processing metrics

@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph SERVICES[Domain Services - Java 21 / Spring Boot]
+    CUST[Customer Service]
+    PAY[Payment Service]
+    LEDGER[Ledger Service]
+    ACCT[Account Service]
+    QUERY[Transaction Query Service]
+  end
+
+  subgraph STORES[Authoritative service-owned stores]
+    CDB[(Customer PostgreSQL)]
+    PDB[(Payment PostgreSQL)]
+    LDB[(Ledger PostgreSQL<br/>ACID journal + outbox)]
+    ORA[(Oracle Core Banking<br/>Existing system of record)]
+    QDB[(Read Model PostgreSQL<br/>CQRS projection)]
+  end
+
+  REDIS[(Redis<br/>Cache-aside / TTL)]
+  OUTBOX[Outbox Relay]
+  KAFKA[(Kafka<br/>Domain event topics)]
+  PROJ[Projection Consumer]
+  AUDIT[Audit / Analytics Platform]
+
+  CUST --> CDB
+  PAY --> PDB
+  LEDGER --> LDB
+  ACCT --> ORA
+  QUERY --> QDB
+  CUST -. eligible profile reads .-> REDIS
+  QUERY -. hot query cache .-> REDIS
+  LDB -->|same transaction as journal entries| OUTBOX
+  OUTBOX --> KAFKA
+  KAFKA --> PROJ --> QDB
+  KAFKA --> AUDIT
+  PAY -->|command API| LEDGER
+  PAY -->|account inquiry API| ACCT

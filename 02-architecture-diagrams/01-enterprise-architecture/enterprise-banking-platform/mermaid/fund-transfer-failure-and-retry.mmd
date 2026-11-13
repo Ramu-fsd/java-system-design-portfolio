@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    participant Pay as Payment Service
+    participant Led as Ledger Service
+    participant DB as Ledger DB
+    participant Relay as Outbox Relay
+    participant K as Kafka
+    participant Consumer as Kafka Consumer
+    participant DDB as Consumer DB
+
+    Pay->>Led: Post transfer (transferId)
+    Led->>DB: BEGIN; insert ledger entries + outbox
+    alt Database transaction fails
+        DB-->>Led: Rollback / connection failure
+        Led-->>Pay: Posting not confirmed
+        Note over Pay,Led: Retry only with same idempotent transfer reference.
+    else Database commits
+        DB-->>Led: Commit successful
+        Led-->>Pay: Posted
+        Relay->>DB: Read unpublished outbox row
+        Relay->>K: Publish event (eventId)
+        alt Broker acknowledgement received
+            K-->>Relay: ACK
+            Relay->>DB: Mark outbox row published
+        else ACK lost / relay crashes
+            Note over Relay,K: Event may be published again after restart.
+            Relay->>K: Republish same eventId
+        end
+        K->>Consumer: Deliver at least once
+        Consumer->>DDB: Insert processed eventId + apply effect atomically
+        alt First delivery
+            DDB-->>Consumer: Commit success
+            Consumer->>K: Commit offset
+        else Duplicate delivery
+            DDB-->>Consumer: Unique eventId already processed
+            Consumer->>K: Commit offset without repeating effect
+        end
+    end

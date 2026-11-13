@@ -1,0 +1,19 @@
+flowchart LR
+      U[Customers / Partners] --> DNS[Global DNS / Traffic Manager]
+      DNS --> EDGE[WAF / Edge]
+      EDGE --> R1[Primary Region]
+      EDGE -. failover .-> R2[Recovery / Secondary Region]
+      subgraph Primary[Primary Region]
+        R1 --> A1[ROSA / Application Services]
+        A1 --> D1[(Primary Data)]
+        A1 --> K1[Kafka / Cache]
+      end
+      subgraph Secondary[Secondary Region]
+        R2 --> A2[ROSA / Recovery Services]
+        A2 --> D2[(Replicated / Restored Data)]
+        A2 --> K2[Broker / Cache]
+      end
+      D1 -. replication .-> D2
+      K1 -. replication / replay .-> K2
+      OBS[Monitoring / Incident Command] --- R1
+      OBS --- R2

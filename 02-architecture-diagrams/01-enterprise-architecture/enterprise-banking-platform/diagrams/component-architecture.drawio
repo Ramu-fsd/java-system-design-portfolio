@@ -1,0 +1,51 @@
+<mxfile host="app.diagrams.net" modified="2026-11-07T00:00:00.000Z" agent="ChatGPT" version="24.7.17" type="device">
+  <diagram id="enterprise-banking-components" name="Component Architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="client" value="React Client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1"><mxGeometry x="40" y="90" width="130" height="55" as="geometry"/></mxCell>
+        <mxCell id="gw" value="API Gateway&#xa;Token validation / throttling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="220" y="90" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="bff" value="Experience API / BFF&#xa;API composition / client DTOs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="450" y="90" width="190" height="60" as="geometry"/></mxCell>
+        <mxCell id="boundary" value="OpenShift on AWS (ROSA) - Java 21 / Spring Boot domain components" style="swimlane;whiteSpace=wrap;html=1;rounded=1;startSize=34;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="1"><mxGeometry x="700" y="30" width="950" height="510" as="geometry"/></mxCell>
+        <mxCell id="customer" value="Customer Service&#xa;Profile / contact" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="boundary"><mxGeometry x="35" y="70" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="kyc" value="KYC Service&#xa;Onboarding workflow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="boundary"><mxGeometry x="260" y="70" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="account" value="Account Service&#xa;Account status / inquiry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="boundary"><mxGeometry x="485" y="70" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="payment" value="Payment Service&#xa;Validation / orchestration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" vertex="1" parent="boundary"><mxGeometry x="260" y="200" width="175" height="70" as="geometry"/></mxCell>
+        <mxCell id="ledger" value="Ledger Service&#xa;Atomic double-entry posting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" vertex="1" parent="boundary"><mxGeometry x="485" y="200" width="175" height="70" as="geometry"/></mxCell>
+        <mxCell id="adapter" value="Core Banking Adapter&#xa;Anti-corruption layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="boundary"><mxGeometry x="710" y="70" width="190" height="65" as="geometry"/></mxCell>
+        <mxCell id="outbox" value="Outbox Relay&#xa;DB outbox to Kafka" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="boundary"><mxGeometry x="35" y="345" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="notify" value="Notification Service&#xa;Idempotent dispatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="boundary"><mxGeometry x="260" y="345" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="audit" value="Audit Consumer&#xa;Compliance event pipeline" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="boundary"><mxGeometry x="485" y="345" width="175" height="65" as="geometry"/></mxCell>
+        <mxCell id="kafka" value="Kafka topics&#xa;transfer-events | customer-events&#xa;notification-events | audit-events&#xa;DLQ topics" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="1"><mxGeometry x="750" y="620" width="250" height="125" as="geometry"/></mxCell>
+        <mxCell id="pgcust" value="PostgreSQL&#xa;Customer / KYC" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="40" y="640" width="170" height="80" as="geometry"/></mxCell>
+        <mxCell id="pgpay" value="PostgreSQL&#xa;Payments" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="260" y="640" width="160" height="80" as="geometry"/></mxCell>
+        <mxCell id="pgledger" value="PostgreSQL&#xa;Ledger + Outbox" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="470" y="640" width="175" height="80" as="geometry"/></mxCell>
+        <mxCell id="oracle" value="Oracle&#xa;Existing Core Banking" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="1100" y="640" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="redis" value="Redis&#xa;Cache only" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="1340" y="640" width="150" height="80" as="geometry"/></mxCell>
+        <mxCell id="security" value="Vault / PKI / KMS&#xa;Secrets, certificates, keys" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="1120" y="820" width="210" height="70" as="geometry"/></mxCell>
+        <mxCell id="obs" value="OpenTelemetry / Prometheus / Grafana / Splunk&#xa;Logs, metrics, traces" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="700" y="820" width="330" height="70" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1" edge="1" parent="1" source="client" target="gw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1" edge="1" parent="1" source="gw" target="bff"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1" edge="1" parent="1" source="bff" target="customer"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1" edge="1" parent="1" source="bff" target="kyc"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="endArrow=block;html=1" edge="1" parent="1" source="bff" target="account"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="endArrow=block;html=1" edge="1" parent="1" source="bff" target="payment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="REST / mTLS" style="endArrow=block;html=1" edge="1" parent="1" source="payment" target="account"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="posting command" style="endArrow=block;html=1" edge="1" parent="1" source="payment" target="ledger"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="endArrow=block;html=1" edge="1" parent="1" source="account" target="adapter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" value="same DB transaction" style="endArrow=block;html=1" edge="1" parent="1" source="ledger" target="outbox"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" style="endArrow=block;html=1" edge="1" parent="1" source="outbox" target="kafka"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" style="endArrow=block;html=1" edge="1" parent="1" source="kafka" target="notify"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" style="endArrow=block;html=1" edge="1" parent="1" source="kafka" target="audit"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e14" style="endArrow=block;html=1" edge="1" parent="1" source="customer" target="pgcust"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e15" style="endArrow=block;html=1" edge="1" parent="1" source="payment" target="pgpay"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e16" style="endArrow=block;html=1" edge="1" parent="1" source="ledger" target="pgledger"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e17" style="endArrow=block;html=1" edge="1" parent="1" source="outbox" target="pgledger"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e18" style="endArrow=block;html=1" edge="1" parent="1" source="adapter" target="oracle"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e19" value="cache-aside" style="endArrow=block;dashed=1;html=1" edge="1" parent="1" source="customer" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e20" style="endArrow=none;dashed=1;html=1" edge="1" parent="1" source="security" target="boundary"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e21" style="endArrow=none;dashed=1;html=1" edge="1" parent="1" source="obs" target="boundary"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

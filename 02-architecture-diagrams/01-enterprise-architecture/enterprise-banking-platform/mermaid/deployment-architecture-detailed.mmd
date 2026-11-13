@@ -1,0 +1,63 @@
+flowchart TB
+  USERS[Customers / Internet]
+  DNS[Route 53]
+  WAF[AWS WAF]
+  CF[CloudFront]
+  S3[(S3 - React static assets)]
+  APIGW[Amazon API Gateway]
+  IDP[Bank IdP - OAuth2 / OIDC]
+
+  subgraph AWS[AWS Account and Region]
+    subgraph VPC[Banking VPC - Multi-AZ]
+      subgraph AZA[Availability Zone A]
+        PUBA[Public subnet A<br/>Approved edge / load-balancer resources]
+        PRIVA[Private application subnet A]
+        WORKA[ROSA worker nodes A]
+      end
+      subgraph AZB[Availability Zone B]
+        PUBB[Public subnet B<br/>Approved edge / load-balancer resources]
+        PRIVB[Private application subnet B]
+        WORKB[ROSA worker nodes B]
+      end
+      subgraph AZC[Availability Zone C - optional / based on topology]
+        PRIVC[Private application subnet C]
+        WORKC[ROSA worker nodes C]
+      end
+      ING[ROSA ingress / internal load balancer]
+      subgraph CLUSTER[ROSA cluster - private application workloads]
+        SVC[Spring Boot services<br/>Customer | KYC | Account | Payment | Ledger]
+        CONSUMERS[Kafka consumers / outbox relay]
+      end
+      PG[(PostgreSQL - Multi-AZ)]
+      CACHE[(Redis / ElastiCache)]
+      MSK[(Kafka / Amazon MSK)]
+      ORA[(Existing Oracle Core Banking)]
+      NAT[NAT / controlled egress]
+    end
+    SECRETS[Vault / AWS KMS / Internal PKI]
+    REG[Container Registry]
+    OBS[OpenTelemetry / Prometheus / Grafana / Splunk]
+  end
+
+  subgraph CICD[Delivery Platform]
+    GIT[Bitbucket]
+    JENKINS[Jenkins Pipeline]
+    SCAN[Build / test / SAST / image scan]
+  end
+
+  USERS --> DNS
+  DNS --> CF --> S3
+  USERS --> WAF --> APIGW
+  USERS -. authentication .-> IDP
+  APIGW -->|Private integration / VPC Link pattern| ING
+  ING --> SVC
+  SVC --> PG
+  SVC --> CACHE
+  SVC --> MSK
+  CONSUMERS --> MSK
+  SVC --> ORA
+  WORKA --> NAT
+  WORKB --> NAT
+  SVC -. secret retrieval / certificates .-> SECRETS
+  SVC -. telemetry .-> OBS
+  GIT --> JENKINS --> SCAN --> REG --> CLUSTER

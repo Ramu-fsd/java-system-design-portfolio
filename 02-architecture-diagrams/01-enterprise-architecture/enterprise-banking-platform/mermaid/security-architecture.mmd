@@ -1,0 +1,63 @@
+flowchart TB
+  USER[Customer Browser]
+  SPA[React SPA<br/>Authorization Code + PKCE]
+  IDP[PingFederate / Bank IdP<br/>OIDC Authorization Server]
+  EDGE[CloudFront + AWS WAF]
+  APIGW[Amazon API Gateway<br/>JWT validation / throttling]
+  ING[Private API Integration<br/>Internal ALB / ROSA Ingress]
+
+  subgraph CLUSTER[ROSA - Private Application Network]
+    BFF[Experience API / BFF]
+    CUST[Customer Service]
+    PAY[Payment Service]
+    LEDGER[Ledger Service]
+    KYC[KYC Service]
+    ACCOUNT[Account Service]
+    MESH[Service identity / mTLS policy<br/>Platform or application-managed]
+  end
+
+  subgraph SECURITY[Security and Trust Services]
+    VAULT[HashiCorp Vault<br/>Secrets / PKI / dynamic credentials]
+    KMS[AWS KMS / HSM-backed key controls]
+    IAM[AWS IAM / workload identity]
+    POLICY[OpenShift RBAC / NetworkPolicy]
+  end
+
+  subgraph DATA[Protected Data and Messaging]
+    PG[(PostgreSQL)]
+    ORA[(Oracle)]
+    KAFKA[(Kafka - TLS + ACLs)]
+    REDIS[(Redis - TLS / restricted access)]
+  end
+
+  SIEM[Central Audit / SIEM / Splunk]
+  OBS[OpenTelemetry / Security Monitoring]
+
+  USER --> SPA
+  SPA -. OIDC login / PKCE .-> IDP
+  IDP -. short-lived access token .-> SPA
+  SPA -->|HTTPS + bearer access token| EDGE --> APIGW
+  APIGW -. issuer / audience / signature / expiry .-> IDP
+  APIGW --> ING --> BFF
+  BFF --> CUST
+  BFF --> KYC
+  BFF --> ACCOUNT
+  BFF --> PAY
+  PAY --> LEDGER
+  ACCOUNT --> ORA
+  CUST --> PG
+  KYC --> PG
+  LEDGER --> PG
+  PAY --> KAFKA
+  LEDGER --> KAFKA
+  CUST -. cache-aside .-> REDIS
+
+  MESH -. identity / encrypted service traffic .-> BFF
+  MESH -. identity / encrypted service traffic .-> PAY
+  MESH -. identity / encrypted service traffic .-> LEDGER
+  VAULT -. secrets and certificate lifecycle .-> CLUSTER
+  KMS -. key operations .-> DATA
+  IAM -. workload identity .-> CLUSTER
+  POLICY -. authorization and network controls .-> CLUSTER
+  CLUSTER -. security events / audit .-> SIEM
+  CLUSTER -. telemetry .-> OBS

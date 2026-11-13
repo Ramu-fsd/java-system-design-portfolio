@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor User as Customer
+  participant SPA as React SPA
+  participant PF as PingFederate / IdP
+  participant GW as API Gateway
+  participant BFF as Experience API
+  participant Pay as Payment Service
+  participant Led as Ledger Service
+  participant Vault as Vault / PKI
+
+  User->>SPA: Start sign-in
+  SPA->>PF: Authorization Code + PKCE request
+  PF->>User: Authenticate / MFA / consent as configured
+  PF-->>SPA: Authorization code
+  SPA->>PF: Exchange code + PKCE verifier
+  PF-->>SPA: Short-lived access token
+  SPA->>GW: HTTPS API request + access token
+  GW->>GW: Validate token claims and API policy
+  GW->>BFF: Forward authenticated request
+  BFF->>Pay: Authorized service request
+  Pay->>Pay: Enforce customer / account / transaction authorization
+  Pay->>Vault: Obtain approved secret / certificate material
+  Pay->>Led: Service-to-service request over mTLS
+  Led->>Led: Re-authorize operation and validate business invariants
+  Led-->>Pay: Posting result
+  Pay-->>BFF: Transfer status
+  BFF-->>SPA: API response
+  SPA-->>User: Display status

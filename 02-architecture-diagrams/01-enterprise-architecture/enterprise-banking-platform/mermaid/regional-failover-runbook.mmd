@@ -1,0 +1,17 @@
+flowchart TD
+    A[Detect regional impairment] --> B[Assess customer and business impact]
+    B --> C{Is regional DR activation required?}
+    C -- No --> D[Mitigate within primary region]
+    D --> E[Monitor and document]
+    C -- Yes --> F[Incident commander + authorized DR declaration]
+    F --> G[Freeze writes / fence failed primary]
+    G --> H[Assess replication lag and recovery point]
+    H --> I[Restore or promote dependencies in recovery region]
+    I --> J[Validate database, Kafka, secrets, network and service health]
+    J --> K[Run financial reconciliation and critical journey tests]
+    K --> L{Business and technical sign-off?}
+    L -- No --> M[Hold traffic / continue recovery]
+    M --> J
+    L -- Yes --> N[Switch DNS / global traffic to recovery region]
+    N --> O[Monitor error rate, latency, event lag and ledger invariants]
+    O --> P[Plan controlled failback after primary is safe]

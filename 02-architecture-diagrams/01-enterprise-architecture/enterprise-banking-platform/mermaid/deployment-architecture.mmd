@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph AWS[AWS Account / Region]
+      subgraph Edge[Edge and API Entry]
+        R53[Route 53]
+        CF[CloudFront]
+        S3[(S3)]
+        WAF[AWS WAF]
+        GW[API Gateway]
+      end
+      subgraph Network[VPC - private application subnets]
+        ALB[Internal ALB / OpenShift Ingress]
+        subgraph ROSA[ROSA Cluster - multiple AZs]
+          APPS[Spring Boot Deployments]
+          KAFKA[(Kafka - managed or self-managed)]
+          REDIS[(Redis - managed or self-managed)]
+        end
+        DB[(PostgreSQL - Multi-AZ)]
+        ORA[(Oracle / Existing Core)]
+      end
+      KMS[KMS / Secrets Platform]
+      OBS[Central Observability]
+    end
+    USER[Internet Client]
+    PARTNER[External Banking / Payment Network]
+
+    USER --> R53
+    R53 --> CF --> S3
+    USER --> WAF --> GW --> ALB --> APPS
+    APPS --> DB
+    APPS --> ORA
+    APPS --> KAFKA
+    APPS --> REDIS
+    APPS -. secrets and keys .-> KMS
+    APPS -. logs / metrics / traces .-> OBS
+    APPS --> PARTNER

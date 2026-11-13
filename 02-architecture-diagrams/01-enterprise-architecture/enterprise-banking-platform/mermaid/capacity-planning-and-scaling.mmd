@@ -1,0 +1,12 @@
+flowchart TD
+    A[Business workload forecast] --> B[Convert business volume to API and event rates]
+    B --> C[Define normal, peak, burst and degraded scenarios]
+    C --> D[Measure service demand and dependency latency]
+    D --> E[Estimate pod, DB, cache and Kafka capacity]
+    E --> F[Load / stress / soak / failover tests]
+    F --> G{SLOs met with agreed headroom?}
+    G -- No --> H[Find bottleneck: CPU, memory, pool, DB, Kafka, network]
+    H --> I[Tune code, queries, limits, partitions or topology]
+    I --> F
+    G -- Yes --> J[Set HPA, pool limits, alerts and runbooks]
+    J --> K[Production monitoring and periodic recalibration]

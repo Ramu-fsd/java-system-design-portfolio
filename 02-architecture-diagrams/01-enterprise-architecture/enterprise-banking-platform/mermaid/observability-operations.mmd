@@ -1,0 +1,13 @@
+flowchart TB
+    C[Customer journeys] --> G[WAF / Gateway / ALB<br/>request ID + trace context]
+    G --> S[Spring Boot services on ROSA<br/>Java 21]
+    S --> D[(PostgreSQL / Oracle)]
+    S --> K[Kafka / Confluent]
+    S --> R[(Redis)]
+    S -. structured logs .-> L[Central log platform<br/>Splunk]
+    S -. metrics .-> M[Metrics backend<br/>Micrometer / Prometheus]
+    S -. traces .-> T[OpenTelemetry Collector<br/>Trace backend]
+    L --> A[Alerting + On-call + Incident response]
+    M --> A
+    T --> A
+    A --> B[Dashboards • SLO review • RCA • Postmortem]

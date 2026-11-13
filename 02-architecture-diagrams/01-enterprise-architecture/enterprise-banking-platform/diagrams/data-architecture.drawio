@@ -1,0 +1,27 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT" version="24.7.17" type="device">
+<diagram id="banking-data-architecture" name="Banking Data Architecture">
+<mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" page="1" pageWidth="1800" pageHeight="1200"><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="services" value="Java 21 / Spring Boot Domain Services" style="swimlane;whiteSpace=wrap;html=1;rounded=1;startSize=34;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="1"><mxGeometry x="40" y="50" width="580" height="360" as="geometry"/></mxCell>
+<mxCell id="cust" value="Customer Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="services"><mxGeometry x="30" y="70" width="150" height="60" as="geometry"/></mxCell>
+<mxCell id="pay" value="Payment Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="services"><mxGeometry x="220" y="70" width="150" height="60" as="geometry"/></mxCell>
+<mxCell id="ledger" value="Ledger Service&#xa;ACID journal posting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="services"><mxGeometry x="400" y="70" width="150" height="70" as="geometry"/></mxCell>
+<mxCell id="query" value="Transaction Query Service&#xa;CQRS read model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="services"><mxGeometry x="220" y="210" width="190" height="70" as="geometry"/></mxCell>
+<mxCell id="custdb" value="PostgreSQL&#xa;Customer data" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="50" y="500" width="170" height="85" as="geometry"/></mxCell>
+<mxCell id="paydb" value="PostgreSQL&#xa;Payment workflow / idempotency" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="280" y="500" width="210" height="85" as="geometry"/></mxCell>
+<mxCell id="ledgerdb" value="PostgreSQL&#xa;Ledger journal + outbox&#xa;Authoritative in this reference" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="560" y="500" width="220" height="105" as="geometry"/></mxCell>
+<mxCell id="oracle" value="Oracle&#xa;Existing Core Banking&#xa;Account system of record" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="1"><mxGeometry x="880" y="500" width="220" height="100" as="geometry"/></mxCell>
+<mxCell id="kafka" value="Kafka&#xa;Domain events" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="1"><mxGeometry x="1180" y="500" width="170" height="85" as="geometry"/></mxCell>
+<mxCell id="redis" value="Redis&#xa;Cache only / TTL" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="50" y="700" width="170" height="85" as="geometry"/></mxCell>
+<mxCell id="read" value="PostgreSQL&#xa;Transaction read projection" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="560" y="700" width="220" height="85" as="geometry"/></mxCell>
+<mxCell id="audit" value="Audit / Analytics&#xa;Governed downstream data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="1"><mxGeometry x="1180" y="700" width="220" height="85" as="geometry"/></mxCell>
+<mxCell id="e1" style="endArrow=block;html=1" edge="1" parent="1" source="cust" target="custdb"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" style="endArrow=block;html=1" edge="1" parent="1" source="pay" target="paydb"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" style="endArrow=block;html=1" edge="1" parent="1" source="ledger" target="ledgerdb"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" value="adapter API" style="endArrow=block;html=1" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="600" y="240"/><mxPoint x="990" y="500"/></mxGeometry></mxCell>
+<mxCell id="e5" value="outbox relay" style="endArrow=block;html=1" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="670" y="605"/><mxPoint x="1265" y="500"/></mxGeometry></mxCell>
+<mxCell id="e6" value="projection consumer" style="endArrow=block;html=1" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1265" y="585"/><mxPoint x="670" y="700"/></mxGeometry></mxCell>
+<mxCell id="e7" value="analytics events" style="endArrow=block;html=1" edge="1" parent="1" source="kafka" target="audit"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e8" value="cache-aside" style="endArrow=block;dashed=1;html=1" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="100" y="410"/><mxPoint x="135" y="700"/></mxGeometry></mxCell>
+<mxCell id="e9" value="read queries" style="endArrow=block;html=1" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="320" y="280"/><mxPoint x="670" y="700"/></mxGeometry></mxCell>
+</root></mxGraphModel></diagram></mxfile>

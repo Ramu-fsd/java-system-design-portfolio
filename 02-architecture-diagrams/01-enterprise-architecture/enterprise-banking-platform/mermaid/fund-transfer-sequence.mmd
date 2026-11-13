@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant UI as React Web App
+    participant GW as API Gateway
+    participant Pay as Payment Service
+    participant Acct as Account Service
+    participant Led as Ledger Service
+    participant DB as Ledger PostgreSQL
+    participant Outbox as Outbox Publisher
+    participant K as Kafka
+    participant Notify as Notification Service
+
+    Customer->>UI: Submit transfer + idempotency key
+    UI->>GW: POST /transfers (access token)
+    GW->>Pay: Forward authenticated request
+    Pay->>Pay: Validate request, limits, ownership
+    Pay->>Acct: Verify account status / restrictions
+    Acct-->>Pay: Account validation result
+    Pay->>Led: Post debit and credit
+    Led->>DB: BEGIN transaction
+    Led->>DB: Insert balanced debit + credit entries
+    Led->>DB: Insert outbox event
+    Led->>DB: COMMIT
+    Led-->>Pay: Posting result + transaction reference
+    Pay-->>GW: 202 Accepted or 200 Completed per contract
+    GW-->>UI: Transfer status + reference
+    Outbox->>DB: Read unpublished outbox records
+    Outbox->>K: Publish TransferPosted event
+    K-->>Notify: Consume event
+    Notify->>Notify: Idempotent notification dispatch
+    Notify-->>K: Commit offset after durable processing

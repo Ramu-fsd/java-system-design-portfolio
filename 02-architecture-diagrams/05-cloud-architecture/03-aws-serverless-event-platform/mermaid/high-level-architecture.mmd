@@ -1,0 +1,10 @@
+flowchart LR
+  CLIENT[Clients / On-premises systems] --> DNS[DNS / Global routing]
+  DNS --> EDGE[WAF / CDN / API entry]
+  EDGE --> APP[Application / Container / Serverless workloads]
+  APP --> DATA[(Managed data services)]
+  APP --> MSG[Queues / Event platform]
+  MSG --> WORKER[Async consumers]
+  SEC[Identity / KMS / Secrets / Network policy] -. controls .-> APP
+  OBS[Logs / Metrics / Traces / Audit] -. telemetry .-> APP
+  IAC[Terraform / CI-CD] -. provision and deploy .-> APP

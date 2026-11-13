@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Channel / Partner
+    participant G as API Gateway
+    participant S as Domain Service
+    participant D as Domain Database
+    participant X as Core / External System
+    participant K as Event Platform
+    participant R as Downstream Consumer
+    C->>G: Authenticated request + idempotency key
+    G->>S: Validated identity and request
+    S->>D: Check idempotency and persist workflow
+    S->>X: Execute authoritative business action
+    X-->>S: Outcome / reference
+    S->>D: Persist outcome + outbox
+    D-->>S: Commit
+    D->>K: Publish domain event via relay / CDC
+    K->>R: Deliver event at least once
+    R->>R: Deduplicate and update owned projection

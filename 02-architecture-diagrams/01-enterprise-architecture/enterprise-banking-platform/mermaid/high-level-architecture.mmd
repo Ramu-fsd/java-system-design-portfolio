@@ -1,0 +1,53 @@
+flowchart TB
+    C[Customer / Browser]
+    IDP[Bank Identity Provider<br/>OAuth 2.0 / OIDC]
+    DNS[Route 53]
+    CF[CloudFront]
+    S3[(S3 Static Web Assets)]
+    WAF[AWS WAF]
+    APIGW[Amazon API Gateway]
+    ALB[Internal ALB / Ingress]
+    subgraph ROSA[OpenShift on AWS - ROSA]
+      BFF[Experience API / BFF]
+      CUST[Customer Service]
+      KYC[Onboarding & KYC Service]
+      PAY[Payment Service]
+      ACCT[Account Service]
+      LEDGER[Ledger Service]
+      NOTIFY[Notification Service]
+      OUTBOX[Outbox Publisher]
+    end
+    REDIS[(Redis Cache)]
+    PG1[(PostgreSQL<br/>Customer / KYC)]
+    PG2[(PostgreSQL<br/>Payments)]
+    PG3[(PostgreSQL<br/>Ledger)]
+    ORA[(Oracle<br/>Existing Core Banking)]
+    KAFKA[(Kafka Cluster)]
+    AUDIT[Audit / Compliance Platform]
+    EXT[Payment Rails / External Partners]
+    OBS[OpenTelemetry / Prometheus / Grafana / Splunk]
+    VAULT[Vault / KMS / PKI]
+
+    C --> DNS --> CF --> S3
+    C --> DNS
+    C -. sign-in .-> IDP
+    C -->|HTTPS + access token| WAF --> APIGW --> ALB --> BFF
+    BFF --> CUST
+    BFF --> KYC
+    BFF --> PAY
+    BFF --> ACCT
+    CUST --> PG1
+    KYC --> PG1
+    CUST -. cache-aside .-> REDIS
+    PAY --> PG2
+    PAY --> LEDGER
+    LEDGER --> PG3
+    ACCT -->|adapter API| ORA
+    LEDGER --> OUTBOX --> KAFKA
+    PAY --> KAFKA
+    KAFKA --> NOTIFY
+    KAFKA --> AUDIT
+    KAFKA --> EXT
+    ROSA -. telemetry .-> OBS
+    ROSA -. secrets / certificates .-> VAULT
+    APIGW -. policy / auth integration .-> IDP

@@ -1,0 +1,17 @@
+flowchart LR
+      subgraph Sources[Domain-owned source systems]
+        S1[Java / Spring Boot services]
+        S2[(Operational relational DB)]
+        S3[Partner feeds / files]
+      end
+      S1 --> INT[API / CDC / Event ingestion]
+      S2 --> INT
+      S3 --> INT
+      INT --> RAW[(Raw landing / event topics)]
+      RAW --> PROC[Validation and transformation]
+      PROC --> CAT[Catalog, lineage and quality]
+      CAT --> CUR[(Curated data products)]
+      CUR --> BI[BI / reporting / ML]
+      CUR --> APPS[Downstream applications]
+      OBS[Monitoring and reconciliation] --- INT
+      OBS --- PROC

@@ -1,0 +1,23 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT" version="24.7.17" type="device">
+<diagram id="deployment-hld" name="Production Deployment Architecture">
+<mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" page="1" pageWidth="1800" pageHeight="1200"><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="users" value="Customers / Internet" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1"><mxGeometry x="40" y="100" width="150" height="55" as="geometry"/></mxCell>
+<mxCell id="edge" value="Route 53&#xa;CloudFront + AWS WAF&#xa;Private S3 origin (OAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="250" y="60" width="210" height="100" as="geometry"/></mxCell>
+<mxCell id="api" value="API Gateway&#xa;OAuth2/OIDC policy&#xa;Throttling / validation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1"><mxGeometry x="520" y="80" width="200" height="75" as="geometry"/></mxCell>
+<mxCell id="vpc" value="AWS VPC - Multi-AZ" style="swimlane;whiteSpace=wrap;html=1;rounded=1;startSize=34;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1" vertex="1" parent="1"><mxGeometry x="780" y="30" width="850" height="750" as="geometry"/></mxCell>
+<mxCell id="aza" value="Availability Zone A" style="swimlane;whiteSpace=wrap;html=1;rounded=1;startSize=28;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="vpc"><mxGeometry x="20" y="55" width="390" height="280" as="geometry"/></mxCell>
+<mxCell id="azb" value="Availability Zone B" style="swimlane;whiteSpace=wrap;html=1;rounded=1;startSize=28;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="vpc"><mxGeometry x="430" y="55" width="390" height="280" as="geometry"/></mxCell>
+<mxCell id="ingress" value="Private integration / VPC Link&#xa;Internal load balancer / ROSA ingress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="vpc"><mxGeometry x="180" y="370" width="470" height="65" as="geometry"/></mxCell>
+<mxCell id="rosa" value="ROSA cluster - private application workloads&#xa;Spring Boot services | Kafka consumers | HPA | probes | PDBs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="vpc"><mxGeometry x="120" y="470" width="590" height="90" as="geometry"/></mxCell>
+<mxCell id="data" value="Private data services&#xa;PostgreSQL Multi-AZ | Redis / ElastiCache&#xa;Kafka / MSK | Existing Oracle Core Banking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450" vertex="1" parent="vpc"><mxGeometry x="150" y="610" width="530" height="100" as="geometry"/></mxCell>
+<mxCell id="cicd" value="Bitbucket → Jenkins&#xa;Build / test / scan&#xa;Immutable image → Registry → ROSA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1"><mxGeometry x="40" y="330" width="250" height="110" as="geometry"/></mxCell>
+<mxCell id="ops" value="Vault / KMS / Internal PKI&#xa;OpenTelemetry / Prometheus / Grafana / Splunk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6" vertex="1" parent="1"><mxGeometry x="350" y="330" width="330" height="110" as="geometry"/></mxCell>
+<mxCell id="e1" style="endArrow=block;html=1" edge="1" parent="1" source="users" target="edge"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" value="API HTTPS" style="endArrow=block;html=1" edge="1" parent="1" source="users" target="api"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" value="private API integration" style="endArrow=block;html=1" edge="1" parent="1" source="api" target="vpc"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" style="endArrow=block;html=1" edge="1" parent="vpc" source="ingress" target="rosa"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" style="endArrow=block;html=1" edge="1" parent="vpc" source="rosa" target="data"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" value="deploy immutable image" style="endArrow=block;dashed=1;html=1" edge="1" parent="1" source="cicd" target="rosa"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" value="secrets / telemetry" style="endArrow=none;dashed=1;html=1" edge="1" parent="1" source="ops" target="rosa"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

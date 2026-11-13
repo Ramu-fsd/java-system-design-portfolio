@@ -1,0 +1,23 @@
+sequenceDiagram
+      autonumber
+      participant M as Monitoring
+      participant I as Incident Command
+      participant D1 as Primary Data
+      participant D2 as Recovery Data
+      participant A as Recovery Application
+      participant T as Traffic Manager
+      participant B as Business Owner
+
+      M->>I: Detect regional / service failure
+      I->>I: Declare incident and assess blast radius
+      I->>D1: Check primary health and last known state
+      I->>D2: Check replication lag / restore point
+      I->>B: Confirm business impact and recovery decision
+      B-->>I: Approve controlled recovery
+      I->>D2: Promote / restore data service
+      I->>A: Start and validate recovery workloads
+      A->>A: Verify dependencies and smoke tests
+      A->>B: Run business integrity / reconciliation checks
+      B-->>I: Confirm service readiness
+      I->>T: Shift traffic to recovery region
+      T-->>M: Monitor recovery health and stability
