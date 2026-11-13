@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant Client
+  participant Service
+  participant Dependency
+  Client->>Service: Request / command
+  Service->>Service: Validate and authorize
+  Service->>Dependency: Execute with bounded policy
+  alt Dependency succeeds
+    Dependency-->>Service: Result
+    Service-->>Client: Successful response
+  else Dependency fails or times out
+    Dependency-->>Service: Error / timeout
+    Service->>Service: Apply safe failure policy and record telemetry
+    Service-->>Client: Explicit retryable or terminal outcome
+  end
