@@ -1,0 +1,18 @@
+classDiagram
+    class ServiceToken {
+        +String id
+        +String customerId
+        +String serviceType
+        +String counterId
+        +Status status
+        +Instant createdAt
+    }
+    class BankTokenQueueService {
+        -Map~String,ServiceToken~ records
+        -Clock clock
+        +issueToken()
+        +callNext()
+        +findById()
+        +findAll()
+    }
+    BankTokenQueueService --> ServiceToken : manages

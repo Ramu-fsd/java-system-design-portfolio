@@ -1,0 +1,18 @@
+classDiagram
+    class Ballot {
+        +String id
+        +String voterId
+        +String electionId
+        +String candidateId
+        +Status status
+        +Instant createdAt
+    }
+    class VotingService {
+        -Map~String,Ballot~ records
+        -Clock clock
+        +castVote()
+        +tallyVotes()
+        +findById()
+        +findAll()
+    }
+    VotingService --> Ballot : manages

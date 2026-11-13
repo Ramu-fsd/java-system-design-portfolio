@@ -1,0 +1,18 @@
+classDiagram
+    class SlotAssignment {
+        +String id
+        +String itemId
+        +String warehouseId
+        +String slotId
+        +Status status
+        +Instant createdAt
+    }
+    class WarehouseSlotService {
+        -Map~String,SlotAssignment~ records
+        -Clock clock
+        +assignSlot()
+        +releaseSlot()
+        +findById()
+        +findAll()
+    }
+    WarehouseSlotService --> SlotAssignment : manages

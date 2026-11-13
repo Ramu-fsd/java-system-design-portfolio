@@ -1,0 +1,18 @@
+classDiagram
+    class CallTicket {
+        +String id
+        +String customerId
+        +String skill
+        +String agentId
+        +Status status
+        +Instant createdAt
+    }
+    class CallCenterQueueService {
+        -Map~String,CallTicket~ records
+        -Clock clock
+        +enqueueCall()
+        +assignNext()
+        +findById()
+        +findAll()
+    }
+    CallCenterQueueService --> CallTicket : manages

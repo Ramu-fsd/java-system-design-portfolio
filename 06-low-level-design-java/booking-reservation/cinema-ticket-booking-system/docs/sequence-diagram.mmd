@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Client
+    participant App as CinemaBookingApplication
+    participant Service as CinemaBookingService
+    participant Store as InMemoryRepository
+    Client->>App: run use case
+    App->>Service: bookSeat(...)
+    Service->>Store: save REQUESTED
+    Store-->>Service: saved record
+    Service-->>App: created record
+    App->>Service: confirmBooking(id)
+    Service->>Store: atomic state transition
+    Store-->>Service: CONFIRMED record
+    Service-->>App: updated record
+    App-->>Client: display result

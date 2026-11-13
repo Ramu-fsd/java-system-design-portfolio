@@ -1,0 +1,18 @@
+classDiagram
+    class RideRequest {
+        +String id
+        +String riderId
+        +String pickupZone
+        +String driverId
+        +Status status
+        +Instant createdAt
+    }
+    class RideDispatchService {
+        -Map~String,RideRequest~ records
+        -Clock clock
+        +requestRide()
+        +assignDriver()
+        +findById()
+        +findAll()
+    }
+    RideDispatchService --> RideRequest : manages

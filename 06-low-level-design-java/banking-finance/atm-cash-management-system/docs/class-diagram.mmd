@@ -1,0 +1,18 @@
+classDiagram
+    class CashWithdrawal {
+        +String id
+        +String accountId
+        +String amount
+        +String availableBalance
+        +Status status
+        +Instant createdAt
+    }
+    class CashWithdrawalService {
+        -Map~String,CashWithdrawal~ records
+        -Clock clock
+        +withdraw()
+        +dispense()
+        +findById()
+        +findAll()
+    }
+    CashWithdrawalService --> CashWithdrawal : manages

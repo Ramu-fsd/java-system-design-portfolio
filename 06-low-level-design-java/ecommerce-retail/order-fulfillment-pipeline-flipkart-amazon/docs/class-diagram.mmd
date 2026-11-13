@@ -1,0 +1,18 @@
+classDiagram
+    class FulfillmentOrder {
+        +String id
+        +String customerId
+        +String orderId
+        +String quantity
+        +Status status
+        +Instant createdAt
+    }
+    class OrderFulfillmentService {
+        -Map~String,FulfillmentOrder~ records
+        -Clock clock
+        +acceptOrder()
+        +dispatchOrder()
+        +findById()
+        +findAll()
+    }
+    OrderFulfillmentService --> FulfillmentOrder : manages

@@ -1,0 +1,18 @@
+classDiagram
+    class ExamSeatAllocation {
+        +String id
+        +String studentId
+        +String examId
+        +String seatId
+        +Status status
+        +Instant createdAt
+    }
+    class ExamSeatAllocationService {
+        -Map~String,ExamSeatAllocation~ records
+        -Clock clock
+        +allocateSeat()
+        +confirmAllocation()
+        +findById()
+        +findAll()
+    }
+    ExamSeatAllocationService --> ExamSeatAllocation : manages

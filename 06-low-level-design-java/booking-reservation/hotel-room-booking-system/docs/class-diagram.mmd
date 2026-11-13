@@ -1,0 +1,18 @@
+classDiagram
+    class RoomReservation {
+        +String id
+        +String guestId
+        +String roomType
+        +String roomId
+        +Status status
+        +Instant createdAt
+    }
+    class HotelBookingService {
+        -Map~String,RoomReservation~ records
+        -Clock clock
+        +reserveRoom()
+        +checkIn()
+        +findById()
+        +findAll()
+    }
+    HotelBookingService --> RoomReservation : manages

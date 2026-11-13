@@ -1,0 +1,18 @@
+classDiagram
+    class ParkingTicket {
+        +String id
+        +String vehicleNumber
+        +String vehicleType
+        +String slotId
+        +Status status
+        +Instant createdAt
+    }
+    class ParkingService {
+        -Map~String,ParkingTicket~ records
+        -Clock clock
+        +parkVehicle()
+        +releaseVehicle()
+        +findById()
+        +findAll()
+    }
+    ParkingService --> ParkingTicket : manages

@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Client
+    participant App as BankTokenQueueApplication
+    participant Service as BankTokenQueueService
+    participant Store as InMemoryRepository
+    Client->>App: run use case
+    App->>Service: issueToken(...)
+    Service->>Store: save REQUESTED
+    Store-->>Service: saved record
+    Service-->>App: created record
+    App->>Service: callNext(id)
+    Service->>Store: atomic state transition
+    Store-->>Service: CONFIRMED record
+    Service-->>App: updated record
+    App-->>Client: display result

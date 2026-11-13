@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Client
+    participant App as WarehouseSlotApplication
+    participant Service as WarehouseSlotService
+    participant Store as InMemoryRepository
+    Client->>App: run use case
+    App->>Service: assignSlot(...)
+    Service->>Store: save REQUESTED
+    Store-->>Service: saved record
+    Service-->>App: created record
+    App->>Service: releaseSlot(id)
+    Service->>Store: atomic state transition
+    Store-->>Service: CONFIRMED record
+    Service-->>App: updated record
+    App-->>Client: display result

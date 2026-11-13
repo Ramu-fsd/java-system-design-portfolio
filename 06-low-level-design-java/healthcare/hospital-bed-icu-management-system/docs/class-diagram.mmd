@@ -1,0 +1,18 @@
+classDiagram
+    class BedAllocation {
+        +String id
+        +String patientId
+        +String wardId
+        +String bedId
+        +Status status
+        +Instant createdAt
+    }
+    class HospitalBedManagementService {
+        -Map~String,BedAllocation~ records
+        -Clock clock
+        +allocateBed()
+        +dischargePatient()
+        +findById()
+        +findAll()
+    }
+    HospitalBedManagementService --> BedAllocation : manages

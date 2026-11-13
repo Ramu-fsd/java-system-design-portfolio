@@ -1,0 +1,18 @@
+classDiagram
+    class SignalPhase {
+        +String id
+        +String junctionId
+        +String approach
+        +String durationSeconds
+        +Status status
+        +Instant createdAt
+    }
+    class TrafficSignalController {
+        -Map~String,SignalPhase~ records
+        -Clock clock
+        +setPhase()
+        +advancePhase()
+        +findById()
+        +findAll()
+    }
+    TrafficSignalController --> SignalPhase : manages

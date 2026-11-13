@@ -1,0 +1,18 @@
+classDiagram
+    class BusSeatBooking {
+        +String id
+        +String passengerId
+        +String routeId
+        +String seatNumber
+        +Status status
+        +Instant createdAt
+    }
+    class BusSeatReservationService {
+        -Map~String,BusSeatBooking~ records
+        -Clock clock
+        +reserveSeat()
+        +confirmBooking()
+        +findById()
+        +findAll()
+    }
+    BusSeatReservationService --> BusSeatBooking : manages

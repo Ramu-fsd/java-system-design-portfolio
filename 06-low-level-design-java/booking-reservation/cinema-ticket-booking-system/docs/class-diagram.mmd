@@ -1,0 +1,18 @@
+classDiagram
+    class SeatBooking {
+        +String id
+        +String customerId
+        +String showId
+        +String seatId
+        +Status status
+        +Instant createdAt
+    }
+    class CinemaBookingService {
+        -Map~String,SeatBooking~ records
+        -Clock clock
+        +bookSeat()
+        +confirmBooking()
+        +findById()
+        +findAll()
+    }
+    CinemaBookingService --> SeatBooking : manages

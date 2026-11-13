@@ -1,0 +1,18 @@
+classDiagram
+    class Sale {
+        +String id
+        +String cashierId
+        +String sku
+        +String quantity
+        +Status status
+        +Instant createdAt
+    }
+    class PointOfSaleService {
+        -Map~String,Sale~ records
+        -Clock clock
+        +createSale()
+        +completeSale()
+        +findById()
+        +findAll()
+    }
+    PointOfSaleService --> Sale : manages

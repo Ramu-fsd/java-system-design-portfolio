@@ -1,0 +1,18 @@
+classDiagram
+    class Cart {
+        +String id
+        +String customerId
+        +String productId
+        +String quantity
+        +Status status
+        +Instant createdAt
+    }
+    class ShoppingCartService {
+        -Map~String,Cart~ records
+        -Clock clock
+        +addItem()
+        +checkout()
+        +findById()
+        +findAll()
+    }
+    ShoppingCartService --> Cart : manages

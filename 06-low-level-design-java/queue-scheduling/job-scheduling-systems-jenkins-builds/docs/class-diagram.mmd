@@ -1,0 +1,18 @@
+classDiagram
+    class BuildJob {
+        +String id
+        +String repository
+        +String branch
+        +String agentId
+        +Status status
+        +Instant createdAt
+    }
+    class BuildJobScheduler {
+        -Map~String,BuildJob~ records
+        -Clock clock
+        +scheduleBuild()
+        +startBuild()
+        +findById()
+        +findAll()
+    }
+    BuildJobScheduler --> BuildJob : manages

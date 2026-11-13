@@ -1,0 +1,18 @@
+classDiagram
+    class TableReservation {
+        +String id
+        +String guestId
+        +String tableId
+        +String partySize
+        +Status status
+        +Instant createdAt
+    }
+    class TableManagementService {
+        -Map~String,TableReservation~ records
+        -Clock clock
+        +reserveTable()
+        +seatGuests()
+        +findById()
+        +findAll()
+    }
+    TableManagementService --> TableReservation : manages

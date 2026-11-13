@@ -1,0 +1,18 @@
+classDiagram
+    class AttendanceRecord {
+        +String id
+        +String studentId
+        +String classId
+        +String attendanceDate
+        +Status status
+        +Instant createdAt
+    }
+    class AttendanceService {
+        -Map~String,AttendanceRecord~ records
+        -Clock clock
+        +markPresent()
+        +markAbsent()
+        +findById()
+        +findAll()
+    }
+    AttendanceService --> AttendanceRecord : manages

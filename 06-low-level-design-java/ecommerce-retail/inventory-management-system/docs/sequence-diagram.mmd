@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Client
+    participant App as InventoryApplication
+    participant Service as InventoryService
+    participant Store as InMemoryRepository
+    Client->>App: run use case
+    App->>Service: receiveStock(...)
+    Service->>Store: save REQUESTED
+    Store-->>Service: saved record
+    Service-->>App: created record
+    App->>Service: reserveStock(id)
+    Service->>Store: atomic state transition
+    Store-->>Service: CONFIRMED record
+    Service-->>App: updated record
+    App-->>Client: display result

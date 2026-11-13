@@ -1,0 +1,18 @@
+classDiagram
+    class StockItem {
+        +String id
+        +String sku
+        +String warehouseId
+        +String quantity
+        +Status status
+        +Instant createdAt
+    }
+    class InventoryService {
+        -Map~String,StockItem~ records
+        -Clock clock
+        +receiveStock()
+        +reserveStock()
+        +findById()
+        +findAll()
+    }
+    InventoryService --> StockItem : manages
