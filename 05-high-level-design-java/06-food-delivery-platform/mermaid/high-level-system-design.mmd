@@ -1,0 +1,7 @@
+flowchart LR
+    C["Channels / Clients"] --> G["API Gateway / BFF"]
+    G --> A["Restaurant Service"]
+    A --> D[("Authoritative Data Store")]
+    A --> E["Kafka / Outbox Events"]
+    E --> W["Async Workers / Projections"]
+    W --> N["External Systems / Notifications"]

@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    actor U as Client / User
+    participant API as API / Gateway
+    participant S as Core Service
+    participant DB as Transactional Store
+    participant K as Kafka / Outbox Relay
+    U->>API: POST /v1/transfers (Idempotency-Key)
+    API->>S: Authenticate, validate and authorize
+    S->>DB: Persist command and state transition
+    DB-->>S: Commit result
+    S-->>API: Accepted response
+    API-->>U: Response with resource identifier
+    Note over DB,K: Outbox relay publishes after database commit
+    K-->>S: Asynchronous event / downstream processing
