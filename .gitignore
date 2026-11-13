@@ -1,0 +1,51 @@
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Logs and runtime output
+*.log
+logs/
+
+# Node / frontend dependencies (if added later)
+node_modules/
+.npm/
+coverage/
+dist/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary / backup files
+*.tmp
+*.bak
+*.swp
+*.orig
+
