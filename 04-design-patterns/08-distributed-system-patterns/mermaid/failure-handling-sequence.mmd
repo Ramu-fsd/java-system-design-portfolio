@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    participant C as Caller
+    participant P as Pattern Component
+    participant D as Dependency
+    C->>P: Invoke operation
+    P->>P: Validate input and policy
+    P->>D: Execute delegated work
+    alt Success
+        D-->>P: Result
+        P-->>C: Successful outcome
+    else Failure
+        D-->>P: Error / timeout
+        P->>P: Apply documented failure policy
+        P-->>C: Typed failure outcome
+    end
