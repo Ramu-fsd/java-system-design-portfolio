@@ -1,0 +1,9 @@
+flowchart LR
+    A[Business journey] --> B[Define measurable NFR]
+    B --> C[Architecture controls]
+    C --> D[Validation tests]
+    D --> E{Targets met?}
+    E -- No --> F[Remediate design or approved target]
+    F --> C
+    E -- Yes --> G[Production telemetry and SLO review]
+    G --> H[Continuous improvement]
