@@ -1,0 +1,9 @@
+flowchart TD
+    A[User impact or performance symptom] --> B[Establish workload and baseline]
+    B --> C[Inspect traces and saturation metrics]
+    C --> D[Form bottleneck hypothesis]
+    D --> E[Apply one controlled optimization]
+    E --> F[Repeat load and correctness tests]
+    F --> G{Target met?}
+    G -- No --> C
+    G -- Yes --> H[Document and monitor in production]
