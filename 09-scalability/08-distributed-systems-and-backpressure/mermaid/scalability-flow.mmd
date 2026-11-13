@@ -1,0 +1,9 @@
+flowchart TD
+    A[Business growth and workload] --> B[Measure baseline and bottleneck]
+    B --> C[Estimate capacity and dependencies]
+    C --> D[Select scaling pattern]
+    D --> E[Load and failure testing]
+    E --> F{Capacity and correctness met?}
+    F -- No --> B
+    F -- Yes --> G[Deploy with guardrails]
+    G --> H[Monitor cost and saturation]
